@@ -3,25 +3,130 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formúlario de cadastro</title>
+    <title>Formulário Acessível</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Formulário Acesssível</h1>
-    <form>
-        <label for="name">Digite seu nome</label>
-        <input placeholder="ex: Meu Nome " type="text" required>
 
-        <label for="email">Digite seu email</label>
-        <input placeholder="ex:Meuemail@gmail.com" type="text" required>
+<main>
+    <h1>Cadastro</h1>
 
-        <label for="cpf">Digite seu cpf </label>
-        <input placeholder="ex: 999.999.999-99" type="text" required>
+    <!-- CONTROLE DE FONTE -->
+    <div class="acessibilidade">
+        <button onclick="aumentarFonte()">A+</button>
+        <button onclick="diminuirFonte()">A-</button>
+    </div>
 
-        <label for="Idade">Digite sua Data De Nascimento</label>
-        <input type="date" required>
+    <form id="formCadastro" novalidate>
 
-        <button>Enviar</button>
+        <!-- DADOS PESSOAIS -->
+        <fieldset>
+            <legend>Dados Pessoais</legend>
+
+            <div class="campo">
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" name="nome" required>
+                <span class="erro" aria-live="polite"></span>
+            </div>
+
+            <div class="campo">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" required>
+                <span class="erro" aria-live="polite"></span>
+            </div>
+
+            <div class="campo">
+                <label for="telefone">Telefone</label>
+                <input type="tel" id="telefone" name="telefone" required>
+                <span class="erro" aria-live="polite"></span>
+            </div>
+
+            <!-- SEXO -->
+            <fieldset class="campo">
+                <legend>Sexo</legend>
+
+                <label>
+                    <input type="radio" name="sexo" value="masculino" required>
+                    Masculino
+                </label>
+
+                <label>
+                    <input type="radio" name="sexo" value="feminino" required>
+                    Feminino
+                </label>
+
+                <span class="erro" id="erroSexo" aria-live="polite"></span>
+            </fieldset>
+        </fieldset>
+
+        <!-- DADOS DE CADASTRO -->
+        <fieldset>
+            <legend>Dados de Cadastro</legend>
+
+            <div class="campo">
+                <label for="usuario">Usuário</label>
+                <input type="text" id="usuario" name="usuario" required>
+                <span class="erro" aria-live="polite"></span>
+            </div>
+
+            <div class="campo">
+                <label for="senha">Senha</label>
+                <input type="password" id="senha" name="senha" required>
+                <span class="erro" aria-live="polite"></span>
+            </div>
+        </fieldset>
+
+        <button type="submit">Enviar</button>
     </form>
+</main>
+
+<script>
+let tamanhoFonte = 16;
+
+function aumentarFonte() {
+    tamanhoFonte += 2;
+    document.body.style.fontSize = tamanhoFonte + "px";
+}
+
+function diminuirFonte() {
+    tamanhoFonte -= 2;
+    document.body.style.fontSize = tamanhoFonte + "px";
+}
+
+document.getElementById("formCadastro").addEventListener("submit", function(event) {
+    let valido = true;
+
+    const campos = this.querySelectorAll("input[required]:not([type='radio'])");
+
+    campos.forEach(campo => {
+        const erro = campo.nextElementSibling;
+
+        if (!campo.value.trim()) {
+            erro.textContent = "Esse item é obrigatório";
+            campo.setAttribute("aria-invalid", "true");
+            valido = false;
+        } else {
+            erro.textContent = "";
+            campo.removeAttribute("aria-invalid");
+        }
+    });
+
+    // VALIDAÇÃO DO SEXO
+    const sexoSelecionado = this.querySelector("input[name='sexo']:checked");
+    const erroSexo = document.getElementById("erroSexo");
+
+    if (!sexoSelecionado) {
+        erroSexo.textContent = "Esse item é obrigatório";
+        valido = false;
+    } else {
+        erroSexo.textContent = "";
+    }
+
+    if (!valido) {
+        event.preventDefault();
+    }
+});
+</script>
+
 </body>
 </html>
